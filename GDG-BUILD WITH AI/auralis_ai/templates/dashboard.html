@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auralis AI</title>
+    <style>
+      :root {
+        --bg: #f6f1e8;
+        --card: #fffaf2;
+        --ink: #1f2937;
+        --accent: #0f766e;
+        --muted: #6b7280;
+        --border: #d6c9b8;
+      }
+
+      body {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        background:
+          radial-gradient(circle at top left, rgba(15, 118, 110, 0.12), transparent 30%),
+          linear-gradient(180deg, #f9f4ea 0%, var(--bg) 100%);
+        color: var(--ink);
+      }
+
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 20px 48px;
+      }
+
+      h1 {
+        margin-bottom: 8px;
+        font-size: clamp(2rem, 4vw, 3.4rem);
+      }
+
+      p {
+        color: var(--muted);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 18px;
+        margin-top: 28px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 20px;
+        box-shadow: 0 12px 32px rgba(31, 41, 55, 0.06);
+      }
+
+      .badge {
+        display: inline-block;
+        margin-bottom: 12px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(15, 118, 110, 0.1);
+        color: var(--accent);
+        font-size: 0.85rem;
+      }
+
+      ul {
+        padding-left: 18px;
+      }
+
+      li {
+        margin-bottom: 10px;
+      }
+
+      .metric {
+        color: var(--accent);
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Auralis AI</h1>
+      <p>Minimal coordination dashboard for skill-aware volunteer allocation.</p>
+
+      <div class="grid">
+        {% for item in task_cards %}
+          <section class="card">
+            <span class="badge">Task #{{ item.task.id }} · Urgency {{ item.task.urgency_level }}</span>
+            <h2>{{ item.task.required_skills | join(", ") }}</h2>
+            <p>Lat {{ item.task.location.lat }}, Lng {{ item.task.location.lng }}</p>
+
+            <h3>Recommended volunteers</h3>
+            <ul>
+              {% for match in item.matches[:3] %}
+                <li>
+                  Volunteer {{ match.volunteer_id }}
+                  <span class="metric">score {{ match.total_score }}</span><br />
+                  Skills: {{ match.matched_skills | join(", ") or "none" }}<br />
+                  Distance: {{ match.distance_km }} km
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endfor %}
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auralis AI | Volunteer Coordination Engine</title>
+    <style>
+      :root {
+        --bg: #f3ede2;
+        --paper: rgba(255, 250, 241, 0.82);
+        --panel: rgba(255, 255, 255, 0.7);
+        --ink: #152320;
+        --muted: #586763;
+        --line: rgba(21, 35, 32, 0.12);
+        --teal: #0d7a6f;
+        --teal-deep: #0a4f49;
+        --coral: #db6d4d;
+        --gold: #d39a2f;
+        --rose: #bf4e63;
+        --shadow: 0 24px 60px rgba(17, 31, 28, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at 10% 20%, rgba(13, 122, 111, 0.16), transparent 26%),
+          radial-gradient(circle at 90% 10%, rgba(219, 109, 77, 0.16), transparent 22%),
+          linear-gradient(180deg, #f8f2e9 0%, var(--bg) 100%);
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(21, 35, 32, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(21, 35, 32, 0.03) 1px, transparent 1px);
+        background-size: 34px 34px;
+        pointer-events: none;
+        mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.42), transparent 95%);
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .shell {
+        width: min(1200px, calc(100% - 40px));
+        margin: 0 auto;
+        padding: 28px 0 40px;
+        position: relative;
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 16px 18px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: rgba(255, 251, 245, 0.72);
+        backdrop-filter: blur(18px);
+        box-shadow: 0 10px 30px rgba(15, 34, 31, 0.06);
+        position: sticky;
+        top: 18px;
+        z-index: 10;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      .mark {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        background: linear-gradient(135deg, var(--teal), var(--teal-deep));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 18px;
+        color: var(--muted);
+        font-size: 0.96rem;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 26px;
+        align-items: stretch;
+        padding: 42px 0 26px;
+      }
+
+      .hero-copy,
+      .hero-board,
+      .section-card,
+      .footer-card {
+        border: 1px solid var(--line);
+        background: var(--paper);
+        backdrop-filter: blur(16px);
+        box-shadow: var(--shadow);
+      }
+
+      .hero-copy {
+        border-radius: 28px;
+        padding: 34px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(13, 122, 111, 0.09);
+        color: var(--teal-deep);
+        font-weight: 700;
+        font-size: 0.88rem;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+      }
+
+      .hero h1 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(3rem, 7vw, 5.5rem);
+        line-height: 0.95;
+        margin: 18px 0 16px;
+        letter-spacing: -0.04em;
+      }
+
+      .hero p {
+        max-width: 56ch;
+        margin: 0;
+        color: var(--muted);
+        font-size: 1.06rem;
+        line-height: 1.7;
+      }
+
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-top: 28px;
+      }
+
+      .button,
+      .button-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 13px 18px;
+        border-radius: 14px;
+        font-weight: 700;
+      }
+
+      .button {
+        color: #fff;
+        background: linear-gradient(135deg, var(--teal), var(--teal-deep));
+      }
+
+      .button-secondary {
+        border: 1px solid var(--line);
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.7);
+      }
+
+      .mini-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 28px;
+      }
+
+      .mini-stat {
+        padding: 16px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(21, 35, 32, 0.08);
+      }
+
+      .mini-stat strong {
+        display: block;
+        font-size: 1.6rem;
+        margin-bottom: 8px;
+      }
+
+      .mini-stat span {
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .hero-board {
+        border-radius: 30px;
+        padding: 24px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .hero-board::after {
+        content: "";
+        position: absolute;
+        inset: auto -20% -35% auto;
+        width: 260px;
+        height: 260px;
+        background: radial-gradient(circle, rgba(13, 122, 111, 0.18), transparent 68%);
+      }
+
+      .board-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+      }
+
+      .board-title {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.45rem;
+      }
+
+      .pulse {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--teal-deep);
+        font-weight: 700;
+        font-size: 0.9rem;
+      }
+
+      .pulse::before {
+        content: "";
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--teal);
+        box-shadow: 0 0 0 0 rgba(13, 122, 111, 0.45);
+        animation: ping 1.8s infinite;
+      }
+
+      .stack {
+        display: grid;
+        gap: 14px;
+      }
+
+      .task-card {
+        padding: 16px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.78);
+        border: 1px solid rgba(21, 35, 32, 0.08);
+      }
+
+      .task-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .task-head h3 {
+        margin: 0;
+        font-size: 1.02rem;
+      }
+
+      .task-meta,
+      .volunteer-meta,
+      .caption,
+      .code-note {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .urgency {
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 800;
+      }
+
+      .urgency-high {
+        color: #fff;
+        background: linear-gradient(135deg, var(--rose), #8e2940);
+      }
+
+      .urgency-mid {
+        color: #fff;
+        background: linear-gradient(135deg, var(--gold), #a26f11);
+      }
+
+      .task-volunteers {
+        display: grid;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .volunteer-pill {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: rgba(13, 122, 111, 0.06);
+      }
+
+      .volunteer-pill strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .section {
+        margin-top: 22px;
+      }
+
+      .section-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+      }
+
+      .section-card {
+        border-radius: 26px;
+        padding: 24px;
+      }
+
+      .section-card h2 {
+        margin: 0 0 10px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 2rem;
+      }
+
+      .section-card > p {
+        margin: 0 0 20px;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .alert-list,
+      .timeline,
+      .architecture-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .alert-item,
+      .timeline-item,
+      .architecture-item,
+      .api-card,
+      .showcase-card {
+        padding: 16px;
+        border: 1px solid rgba(21, 35, 32, 0.08);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.72);
+      }
+
+      .alert-item {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        align-items: center;
+      }
+
+      .alert-item strong,
+      .timeline-item strong,
+      .architecture-item strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .bar {
+        width: 120px;
+        height: 10px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: rgba(21, 35, 32, 0.08);
+      }
+
+      .bar > span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--coral), var(--rose));
+      }
+
+      .timeline-item {
+        position: relative;
+        padding-left: 54px;
+      }
+
+      .timeline-item::before {
+        content: attr(data-step);
+        position: absolute;
+        left: 16px;
+        top: 16px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 0.82rem;
+        color: #fff;
+        background: var(--teal);
+      }
+
+      .showcase-grid,
+      .api-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .showcase-card h3,
+      .api-card h3 {
+        margin: 0 0 10px;
+      }
+
+      code,
+      pre {
+        font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+      }
+
+      pre {
+        margin: 10px 0 0;
+        padding: 14px;
+        font-size: 0.85rem;
+        line-height: 1.6;
+        overflow: auto;
+        border-radius: 16px;
+        color: #eff7f3;
+        background: #16312c;
+      }
+
+      .footer-card {
+        margin-top: 24px;
+        border-radius: 30px;
+        padding: 26px;
+      }
+
+      .footer-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        align-items: end;
+      }
+
+      .footer-card h2 {
+        margin: 0 0 8px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 2rem;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(18px);
+        animation: rise 0.7s ease forwards;
+      }
+
+      .reveal:nth-child(2) {
+        animation-delay: 0.08s;
+      }
+
+      .reveal:nth-child(3) {
+        animation-delay: 0.16s;
+      }
+
+      .reveal:nth-child(4) {
+        animation-delay: 0.24s;
+      }
+
+      @keyframes rise {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes ping {
+        70% {
+          box-shadow: 0 0 0 10px rgba(13, 122, 111, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(13, 122, 111, 0);
+        }
+      }
+
+      @media (max-width: 980px) {
+        .hero,
+        .section-grid,
+        .showcase-grid,
+        .api-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .mini-stats {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .shell {
+          width: min(100% - 24px, 1200px);
+        }
+
+        .nav {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .nav-links,
+        .cta-row,
+        .footer-row,
+        .alert-item,
+        .task-head,
+        .volunteer-pill {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .hero-copy,
+        .hero-board,
+        .section-card,
+        .footer-card {
+          padding: 20px;
+          border-radius: 22px;
+        }
+
+        .hero h1 {
+          font-size: 2.8rem;
+        }
+
+        .bar {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <nav class="nav reveal">
+        <div class="brand">
+          <div class="mark">A</div>
+          <div>
+            <div>Auralis AI</div>
+            <div class="caption">Coordination engine for non-profit volunteer allocation</div>
+          </div>
+        </div>
+        <div class="nav-links">
+          <a href="#live-board">Live Board</a>
+          <a href="#forecast">Forecast</a>
+          <a href="#reallocation">Reallocation</a>
+          <a href="#api">API</a>
+        </div>
+      </nav>
+
+      <section class="hero">
+        <div class="hero-copy reveal">
+          <div class="eyebrow">Real-time Allocation Layer</div>
+          <h1>Match the right volunteer to the right need before the gap gets worse.</h1>
+          <p>
+            Auralis AI helps non-profits route volunteers using skill fit, geo proximity,
+            urgency, and availability. This frontend is designed for demo screenshots and
+            investor or hackathon storytelling, while still reading from the live MVP API
+            when it is available.
+          </p>
+          <div class="cta-row">
+            <a class="button" href="#live-board">View Matching Engine</a>
+            <a class="button-secondary" href="#api">Inspect MVP Surface</a>
+          </div>
+          <div class="mini-stats">
+            <div class="mini-stat">
+              <strong id="stat-volunteers">5</strong>
+              <span>Volunteers in the active pool</span>
+            </div>
+            <div class="mini-stat">
+              <strong id="stat-tasks">3</strong>
+              <span>Open tasks ranked by urgency</span>
+            </div>
+            <div class="mini-stat">
+              <strong id="stat-shortages">4</strong>
+              <span>Projected shortage signals</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-board reveal" id="live-board">
+          <div class="board-top">
+            <div class="board-title">Live Matching Board</div>
+            <div class="pulse" id="data-status">Using seeded demo data</div>
+          </div>
+          <div class="stack" id="task-board"></div>
+        </div>
+      </section>
+
+      <section class="section section-grid">
+        <article class="section-card reveal" id="forecast">
+          <h2>Predictive Shortage Detection</h2>
+          <p>
+            Instead of reacting only when a task is already understaffed, the MVP now
+            estimates which skills are most likely to become constrained based on current
+            urgency-weighted demand.
+          </p>
+          <div class="alert-list" id="shortage-list"></div>
+        </article>
+
+        <article class="section-card reveal" id="reallocation">
+          <h2>High-Urgency Reallocation Flow</h2>
+          <p>
+            When a new critical task enters the system, Auralis AI recomputes a simple
+            urgency-first allocation plan and highlights which volunteers should move.
+          </p>
+          <div class="timeline" id="reallocation-list"></div>
+        </article>
+      </section>
+
+      <section class="section section-grid">
+        <article class="section-card reveal">
+          <h2>How the Engine Thinks</h2>
+          <p>
+            The current MVP is intentionally deterministic and modular so the scoring
+            function can later be upgraded with Gemini or Vertex AI prediction layers.
+          </p>
+          <div class="architecture-list">
+            <div class="architecture-item">
+              <strong>1. Skill Match Dominates</strong>
+              <div class="muted">Volunteers are first rewarded for satisfying the task's required skills.</div>
+            </div>
+            <div class="architecture-item">
+              <strong>2. Distance Refines the Ranking</strong>
+              <div class="muted">Closer volunteers rise when two candidates have similar skill coverage.</div>
+            </div>
+            <div class="architecture-item">
+              <strong>3. Urgency Amplifies Outcomes</strong>
+              <div class="muted">High-priority needs pull stronger matches and drive reallocation decisions.</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="section-card reveal">
+          <h2>Demo-Ready Story Beats</h2>
+          <p>
+            This layout is intentionally composed for a single screenshot: one glance tells
+            the story of matching, forecasting, and intervention.
+          </p>
+          <div class="showcase-grid">
+            <div class="showcase-card">
+              <h3>Coordination Gap</h3>
+              <div class="muted">Volunteers exist, but not where or when they are most needed.</div>
+            </div>
+            <div class="showcase-card">
+              <h3>Decision Layer</h3>
+              <div class="muted">Auralis ranks candidates and predicts bottlenecks before service drops.</div>
+            </div>
+            <div class="showcase-card">
+              <h3>Operational Response</h3>
+              <div class="muted">Urgent tasks can trigger reallocation instead of waiting for manual coordination.</div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="section section-card reveal" id="api">
+        <h2>API Surface</h2>
+        <p>
+          The backend already exposes the MVP primitives required for ingestion, matching,
+          shortage forecasting, and urgent-task reallocation.
+        </p>
+        <div class="api-grid">
+          <div class="api-card">
+            <h3>Volunteers</h3>
+            <div class="code-note">Create and list the active volunteer pool.</div>
+            <pre>POST /api/volunteers
+GET  /api/volunteers</pre>
+          </div>
+          <div class="api-card">
+            <h3>Tasks + Matches</h3>
+            <div class="code-note">Track open work and recommended volunteers.</div>
+            <pre>POST /api/tasks
+GET  /api/tasks
+GET  /api/tasks/&lt;id&gt;/matches</pre>
+          </div>
+          <div class="api-card">
+            <h3>Planning</h3>
+            <div class="code-note">Forecast shortages and simulate urgent-task reallocation.</div>
+            <pre>GET  /api/forecast/shortages
+POST /api/tasks/reallocate</pre>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer-card reveal">
+        <div class="footer-row">
+          <div>
+            <h2>Auralis AI</h2>
+            <div class="muted">
+              A clean MVP story for hackathons, product screenshots, and AI-assisted demo builds.
+            </div>
+          </div>
+          <div class="muted">Built to sit on top of the existing Python MVP backend.</div>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      const fallbackData = {
+        volunteers: [
+          {
+            id: 1,
+            skills: ["medical", "triage", "first-aid"],
+            location: { lat: 28.6139, lng: 77.209 },
+            availability: true
+          },
+          {
+            id: 2,
+            skills: ["logistics", "driving", "coordination"],
+            location: { lat: 28.7041, lng: 77.1025 },
+            availability: true
+          },
+          {
+            id: 3,
+            skills: ["food-distribution", "logistics"],
+            location: { lat: 28.5355, lng: 77.391 },
+            availability: true
+          },
+          {
+            id: 4,
+            skills: ["medical"],
+            location: { lat: 19.076, lng: 72.8777 },
+            availability: true
+          },
+          {
+            id: 5,
+            skills: ["translation", "community-outreach"],
+            location: { lat: 28.4595, lng: 77.0266 },
+            availability: false
+          }
+        ],
+        tasks: [
+          {
+            id: 1,
+            required_skills: ["medical", "triage"],
+            location: { lat: 28.6145, lng: 77.1995 },
+            urgency_level: 5
+          },
+          {
+            id: 2,
+            required_skills: ["logistics"],
+            location: { lat: 28.7045, lng: 77.11 },
+            urgency_level: 4
+          },
+          {
+            id: 3,
+            required_skills: ["community-outreach"],
+            location: { lat: 28.4089, lng: 77.3178 },
+            urgency_level: 2
+          }
+        ],
+        matchesByTask: {
+          1: [
+            {
+              volunteer_id: 1,
+              total_score: 1.3555,
+              matched_skills: ["medical", "triage"],
+              distance_km: 0.93
+            },
+            {
+              volunteer_id: 4,
+              total_score: 0.6753,
+              matched_skills: ["medical"],
+              distance_km: 1147.79
+            },
+            {
+              volunteer_id: 2,
+              total_score: 0.1704,
+              matched_skills: [],
+              distance_km: 13.74
+            }
+          ],
+          2: [
+            {
+              volunteer_id: 2,
+              total_score: 1.2816,
+              matched_skills: ["logistics"],
+              distance_km: 0.82
+            },
+            {
+              volunteer_id: 3,
+              total_score: 1.1282,
+              matched_skills: ["logistics"],
+              distance_km: 32.59
+            },
+            {
+              volunteer_id: 1,
+              total_score: 0.1608,
+              matched_skills: [],
+              distance_km: 12.11
+            }
+          ],
+          3: [
+            {
+              volunteer_id: 5,
+              total_score: 0.6125,
+              matched_skills: ["community-outreach"],
+              distance_km: 31.77
+            },
+            {
+              volunteer_id: 3,
+              total_score: 0.0296,
+              matched_skills: [],
+              distance_km: 17.58
+            }
+          ]
+        },
+        shortages: {
+          shortages: [
+            { skill: "triage", projected_demand: 5, available_supply: 1, shortage_gap: 4 },
+            { skill: "medical", projected_demand: 5, available_supply: 2, shortage_gap: 3 },
+            { skill: "logistics", projected_demand: 4, available_supply: 2, shortage_gap: 2 },
+            { skill: "community-outreach", projected_demand: 2, available_supply: 0, shortage_gap: 2 }
+          ]
+        },
+        reallocation: {
+          reassignments: [
+            { volunteer_id: 2, from_task_id: 2, to_task_id: 0 }
+          ],
+          updated_plan: {
+            assignments: [
+              { volunteer_id: 1, task_id: 1, score: 1.3555 },
+              { volunteer_id: 2, task_id: 0, score: 1.3731 },
+              { volunteer_id: 3, task_id: 2, score: 1.1282 }
+            ],
+            unfilled_task_ids: [3]
+          }
+        }
+      };
+
+      function urgencyClass(level) {
+        return level >= 4 ? "urgency-high" : "urgency-mid";
+      }
+
+      function volunteerLabel(id, volunteers) {
+        const volunteer = volunteers.find((item) => item.id === id);
+        if (!volunteer) return `Volunteer ${id}`;
+        return `Volunteer ${id} · ${volunteer.skills.slice(0, 2).join(", ")}`;
+      }
+
+      function renderTaskBoard(tasks, volunteers, matchesByTask) {
+        const board = document.getElementById("task-board");
+        board.innerHTML = "";
+
+        tasks
+          .slice()
+          .sort((a, b) => b.urgency_level - a.urgency_level)
+          .forEach((task) => {
+            const matches = matchesByTask[task.id] || [];
+            const card = document.createElement("article");
+            card.className = "task-card";
+            card.innerHTML = `
+              <div class="task-head">
+                <div>
+                  <h3>Task ${task.id}: ${task.required_skills.join(", ")}</h3>
+                  <div class="task-meta">Lat ${task.location.lat}, Lng ${task.location.lng}</div>
+                </div>
+                <div class="urgency ${urgencyClass(task.urgency_level)}">Urgency ${task.urgency_level}</div>
+              </div>
+              <div class="task-volunteers">
+                ${matches.slice(0, 3).map((match) => `
+                  <div class="volunteer-pill">
+                    <div>
+                      <strong>${volunteerLabel(match.volunteer_id, volunteers)}</strong>
+                      <div class="volunteer-meta">Matched skills: ${match.matched_skills.length ? match.matched_skills.join(", ") : "none"}</div>
+                    </div>
+                    <div class="volunteer-meta">
+                      Score ${Number(match.total_score).toFixed(2)}<br />
+                      ${Number(match.distance_km).toFixed(1)} km
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            `;
+            board.appendChild(card);
+          });
+      }
+
+      function renderShortages(shortages) {
+        const list = document.getElementById("shortage-list");
+        list.innerHTML = "";
+
+        shortages.forEach((item) => {
+          const intensity = Math.min(100, item.shortage_gap * 24);
+          const row = document.createElement("div");
+          row.className = "alert-item";
+          row.innerHTML = `
+            <div>
+              <strong>${item.skill}</strong>
+              <div class="muted">Demand ${item.projected_demand} vs supply ${item.available_supply}</div>
+            </div>
+            <div class="bar"><span style="width: ${intensity}%"></span></div>
+          `;
+          list.appendChild(row);
+        });
+      }
+
+      function renderReallocation(plan) {
+        const list = document.getElementById("reallocation-list");
+        list.innerHTML = "";
+
+        const entries = [];
+        if (plan.reassignments && plan.reassignments.length) {
+          plan.reassignments.forEach((item) => {
+            entries.push({
+              title: `Volunteer ${item.volunteer_id} is rerouted`,
+              body: `Moved from task ${item.from_task_id} to the new high-urgency task ${item.to_task_id}.`
+            });
+          });
+        }
+
+        if (plan.updated_plan && plan.updated_plan.assignments) {
+          plan.updated_plan.assignments.forEach((item) => {
+            entries.push({
+              title: `Task ${item.task_id} receives volunteer ${item.volunteer_id}`,
+              body: `Updated assignment score: ${Number(item.score).toFixed(2)}`
+            });
+          });
+        }
+
+        if (plan.updated_plan && plan.updated_plan.unfilled_task_ids && plan.updated_plan.unfilled_task_ids.length) {
+          entries.push({
+            title: "Watchlist remains open",
+            body: `Tasks still unfilled: ${plan.updated_plan.unfilled_task_ids.join(", ")}`
+          });
+        }
+
+        entries.slice(0, 4).forEach((entry, index) => {
+          const row = document.createElement("div");
+          row.className = "timeline-item";
+          row.dataset.step = index + 1;
+          row.innerHTML = `
+            <strong>${entry.title}</strong>
+            <div class="muted">${entry.body}</div>
+          `;
+          list.appendChild(row);
+        });
+      }
+
+      function apiUrl(path) {
+        if (window.location.protocol.startsWith("http")) {
+          return path;
+        }
+        return `http://127.0.0.1:5000${path}`;
+      }
+
+      async function loadLiveData() {
+        const status = document.getElementById("data-status");
+        try {
+          const [tasksRes, volunteersRes, shortagesRes] = await Promise.all([
+            fetch(apiUrl("/api/tasks")),
+            fetch(apiUrl("/api/volunteers")),
+            fetch(apiUrl("/api/forecast/shortages"))
+          ]);
+
+          if (!tasksRes.ok || !volunteersRes.ok || !shortagesRes.ok) {
+            throw new Error("Backend unavailable");
+          }
+
+          const tasks = await tasksRes.json();
+          const volunteers = await volunteersRes.json();
+          const shortages = await shortagesRes.json();
+          const matchesByTask = {};
+
+          await Promise.all(
+            tasks.map(async (task) => {
+              const response = await fetch(apiUrl(`/api/tasks/${task.id}/matches`));
+              matchesByTask[task.id] = response.ok ? await response.json() : [];
+            })
+          );
+
+          let reallocation = fallbackData.reallocation;
+          try {
+            const response = await fetch(apiUrl("/api/tasks/reallocate"), {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                required_skills: ["logistics"],
+                location: { lat: 28.7045, lng: 77.11 },
+                urgency_level: 5
+              })
+            });
+            if (response.ok) {
+              reallocation = await response.json();
+            }
+          } catch (error) {
+            reallocation = fallbackData.reallocation;
+          }
+
+          status.textContent = "Connected to live MVP API";
+          hydrate({ tasks, volunteers, shortages, matchesByTask, reallocation });
+        } catch (error) {
+          status.textContent = "Using seeded demo data";
+          hydrate({
+            tasks: fallbackData.tasks,
+            volunteers: fallbackData.volunteers,
+            shortages: fallbackData.shortages,
+            matchesByTask: fallbackData.matchesByTask,
+            reallocation: fallbackData.reallocation
+          });
+        }
+      }
+
+      function hydrate(data) {
+        document.getElementById("stat-volunteers").textContent = data.volunteers.length;
+        document.getElementById("stat-tasks").textContent = data.tasks.length;
+        document.getElementById("stat-shortages").textContent = data.shortages.shortages.length;
+        renderTaskBoard(data.tasks, data.volunteers, data.matchesByTask);
+        renderShortages(data.shortages.shortages);
+        renderReallocation(data.reallocation);
+      }
+
+      loadLiveData();
+    </script>
+  </body>
+</html>
